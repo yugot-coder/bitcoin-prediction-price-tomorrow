@@ -44,6 +44,10 @@ def validate_entry(text: str) -> None:
         raise SystemExit("gate failed: length out of range")
     if text != text.strip():
         raise SystemExit("gate failed: edge whitespace present")
+    # No invisible characters: zero-width space or BOM would hide
+    # inside the forecast while looking like plain text.
+    if any(ord(ch) in (0x200B, 0xFEFF) for ch in text):
+        raise SystemExit("gate failed: invisible character present")
     if "$" not in text or "December 6" not in text:
         raise SystemExit("gate failed: must name a USD price and the close")
 
